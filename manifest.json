@@ -1,0 +1,9 @@
+{
+  "name": "J.A.R.V.I.S. Mobile Assistant",
+  "short_name": "JARVIS",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#061014",
+  "theme_color": "#061014",
+  "description": "A mobile-first JARVIS-style assistant interface."
+}

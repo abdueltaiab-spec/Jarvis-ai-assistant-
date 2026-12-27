@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#061014">
+<meta name="description" content="A mobile-first JARVIS-style personal assistant interface.">
+<link rel="manifest" href="manifest.json">
+<title>J.A.R.V.I.S.</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap');
+:root{color-scheme:dark;--bg:#061014;--panel:#0a1b21;--panel2:#0d252b;--line:#17434a;--cyan:#65f5e2;--blue:#45b9ed;--muted:#8aadb1;--gold:#ffc875;--white:#e8fbfa}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:radial-gradient(ellipse at 50% 15%,#0b2930 0%,#061014 55%,#03090c 100%);color:var(--white);font-family:Inter,system-ui,sans-serif}
+body{min-height:100svh;overflow-x:hidden}
+button,input{font:inherit}
+button{color:inherit}
+.app{min-height:100svh;max-width:900px;margin:auto;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 14px calc(12px + env(safe-area-inset-bottom))}
+header{height:58px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #17434a88;flex:none}
+.brand{font:700 20px 'Chakra Petch',sans-serif;letter-spacing:.22em;color:var(--cyan)}
+.brand small{display:block;font:10px Inter,sans-serif;letter-spacing:.24em;color:var(--muted);margin-top:-2px}
+.status{font:11px 'Chakra Petch',sans-serif;letter-spacing:.12em;color:var(--cyan);display:flex;align-items:center;gap:7px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
+.hero{display:flex;flex-direction:column;align-items:center;padding:17px 0 12px;flex:none}
+.clock{font:500 clamp(26px,8vw,38px) 'Chakra Petch',sans-serif;letter-spacing:.08em;font-variant-numeric:tabular-nums}
+.date{font-size:11px;letter-spacing:.14em;color:var(--muted);text-transform:uppercase;margin-top:1px}
+.orb-wrap{width:min(60vw,245px);height:min(60vw,245px);max-height:245px;max-width:245px;position:relative;margin:8px auto 2px;display:grid;place-items:center}
+canvas{width:100%;height:100%;display:block}
+.orb-label{position:absolute;bottom:8px;font:10px 'Chakra Petch',sans-serif;letter-spacing:.28em;color:var(--cyan);text-shadow:0 0 12px #65f5e2aa}
+.state{font:12px 'Chakra Petch',sans-serif;letter-spacing:.18em;color:var(--cyan);text-transform:uppercase;margin-top:4px}
+.state.subtle{color:var(--muted)}
+main{display:flex;flex-direction:column;flex:1;min-height:230px;border:1px solid #17434a99;border-radius:16px;background:linear-gradient(145deg,#0a1b21dd,#07151add);overflow:hidden;box-shadow:0 14px 40px #0005}
+.log{flex:1;min-height:180px;max-height:34svh;overflow:auto;padding:13px;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth}
+.msg{max-width:88%;padding:10px 12px;border-radius:12px;font-size:13px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.ai{align-self:flex-start;background:#0d2930;border:1px solid #1c4c53;color:#dffaf6;border-top-left-radius:4px}
+.msg.user{align-self:flex-end;background:#123b42;border:1px solid #23747a;color:#efffff;border-top-right-radius:4px}
+.msg .tag{display:block;color:var(--cyan);font:10px 'Chakra Petch',sans-serif;letter-spacing:.15em;margin-bottom:3px}
+.timerline{min-height:18px;text-align:center;color:var(--gold);font:11px 'Chakra Petch',sans-serif;letter-spacing:.1em;padding:0 8px 5px}
+.controls{border-top:1px solid #17434a99;padding:10px;display:flex;flex-direction:column;gap:9px}
+.quick{display:flex;gap:7px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.quick::-webkit-scrollbar{display:none}
+.quick button{white-space:nowrap;border:1px solid var(--line);background:#0b2026;border-radius:20px;padding:7px 11px;font-size:11px;color:#b8d8d7}
+.entry{display:flex;gap:8px}
+#prompt{min-width:0;flex:1;background:#06151a;border:1px solid #24515a;border-radius:11px;padding:12px;color:var(--white);font-size:14px;outline:none}
+#prompt:focus{border-color:var(--cyan);box-shadow:0 0 0 2px #65f5e222}
+#send{border:1px solid var(--cyan);background:var(--cyan);color:#04201f;border-radius:11px;padding:0 17px;font-weight:700}
+.bottom{display:flex;gap:8px}
+.bottom button{flex:1;border:1px solid var(--line);background:#0b2026;border-radius:10px;padding:11px 8px;font:600 11px 'Chakra Petch',sans-serif;letter-spacing:.08em}
+#mic{border-color:#3a9b9b;color:var(--cyan)}
+#mic[aria-pressed=true]{background:#573d1b;border-color:var(--gold);color:var(--gold)}
+.foot{text-align:center;color:#5f8589;font-size:9px;letter-spacing:.12em;padding:10px 0 2px}
+@media(min-width:700px){.app{padding-left:28px;padding-right:28px}.hero{padding:22px 0 16px}.orb-wrap{width:250px;height:250px}.log{max-height:360px}.msg{font-size:14px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="brand">J.A.R.V.I.S.<small>PERSONAL ASSISTANT INTERFACE</small></div>
+  <div class="status"><span class="dot"></span><span id="connection">SYSTEM READY</span></div>
+</header>
+<section class="hero">
+  <div class="clock" id="clock">--:--</div>
+  <div class="date" id="date">INITIALIZING</div>
+  <div class="orb-wrap"><canvas id="orb" aria-label="Animated JARVIS visualizer"></canvas><div class="orb-label">NEURAL CORE</div></div>
+  <div class="state" id="state">Standing by</div>
+</section>
+<main>
+  <div class="log" id="log" aria-live="polite">
+    <div class="msg ai"><span class="tag">J.A.R.V.I.S.</span>Good day. Systems are online. I can currently handle the time, date, and timers. My AI connection will be added in the next phase.</div>
+  </div>
+  <div class="timerline" id="timers"></div>
+  <div class="controls">
+    <div class="quick">
+      <button data-command="What time is it?">TIME</button>
+      <button data-command="What's today's date?">DATE</button>
+      <button data-command="Set a timer for 5 minutes">5 MIN TIMER</button>
+      <button data-command="Help me plan my day">PLAN MY DAY</button>
+    </div>
+    <form class="entry" id="form">
+      <input id="prompt" autocomplete="off" placeholder="Give me a command..." aria-label="Message JARVIS">
+      <button id="send" type="submit">SEND</button>
+    </form>
+    <div class="bottom">
+      <button id="mic" aria-pressed="false">◉ &nbsp; ACTIVATE VOICE</button>
+      <button id="voice" aria-pressed="true">VOICE REPLIES: ON</button>
+      <button id="clear">CLEAR LOG</button>
+    </div>
+  </div>
+</main>
+<div class="foot">J.A.R.V.I.S. MOBILE SYSTEMS • LOCAL INTERFACE</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const log=$('log'), input=$('prompt');
+let timers=[], voiceOn=true, recognition=null, listening=false, mode='idle';
+function setState(s){mode=s;$('state').textContent={idle:'Standing by',listen:'Listening',talk:'Speaking',think:'Processing'}[s]||s;}
+function addMessage(who,text){const el=document.createElement('div');el.className='msg '+(who==='user'?'user':'ai');if(who!=='user'){const tag=document.createElement('span');tag.className='tag';tag.textContent='J.A.R.V.I.S.';el.append(tag)}el.append(document.createTextNode(text));log.append(el);log.scrollTop=log.scrollHeight;return el}
+function speak(text){if(!voiceOn||!('speechSynthesis'in window))return; speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);const voices=speechSynthesis.getVoices();const british=voices.filter(v=>/^en[-_]GB/i.test(v.lang));u.voice=british.find(v=>/daniel|arthur|george|ryan/i.test(v.name))||british[0]||null;u.lang='en-GB';u.rate=.94;u.pitch=.88;u.onstart=()=>setState('talk');u.onend=()=>setState('idle');u.onerror=()=>setState('idle');speechSynthesis.speak(u)}
+function respond(text){addMessage('ai',text);speak(text)}
+function localAnswer(raw){const t=raw.toLowerCase();
+ let m=t.match(/(?:set|start|create)?\s*(?:a\s*)?timer\s*(?:for\s*)?(\d+)\s*(seconds?|secs?|minutes?|mins?|hours?|hrs?)/i)||t.match(/(\d+)\s*(seconds?|secs?|minutes?|mins?|hours?|hrs?)\s*timer/i);
+ if(m){const n=Number(m[1]),unit=m[2].toLowerCase(),factor=/^(s|sec)/.test(unit)?1000:/^(h|hr)/.test(unit)?3600000:60000;timers.push({end:Date.now()+n*factor,label:n+' '+unit});updateTimers();return `Very good. Your timer is set for ${n} ${unit}. I'll alert you when it finishes. Keep this page open.`}
+ if(/^(what('?s| is) )?(the )?time(\s+is it)?\??$/.test(t))return `The time is ${new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}.`;
+ if(/^(what('?s| is) )?(today'?s )?date(\s+today)?\??$/.test(t))return `Today is ${new Date().toLocaleDateString([],{weekday:'long',month:'long',day:'numeric',year:'numeric'})}.`;
+ if(/^(hello|hi|hey)( jarvis)?[.! ]*$/.test(t))return 'Good day. How may I assist you?';
+ return null;
+}
+function ask(text){text=text.trim();if(!text)return;addMessage('user',text);input.value='';const answer=localAnswer(text);if(answer){respond(answer)}else{respond("That capability isn't connected yet. The next phase will connect my AI brain so I can answer general questions and research information. For now, I can tell you the time and date, and set timers.")}}
+$('form').addEventListener('submit',e=>{e.preventDefault();ask(input.value)});
+document.querySelectorAll('[data-command]').forEach(b=>b.addEventListener('click',()=>ask(b.dataset.command)));
+$('voice').addEventListener('click',()=>{voiceOn=!voiceOn;$('voice').setAttribute('aria-pressed',String(voiceOn));$('voice').textContent='VOICE REPLIES: '+(voiceOn?'ON':'OFF');if(!voiceOn)speechSynthesis?.cancel();else speak('Voice replies online.')});
+$('clear').addEventListener('click',()=>{log.innerHTML='';addMessage('ai','Log cleared. Systems standing by.');timers=[];updateTimers();speechSynthesis?.cancel();setState('idle')});
+function updateTimers(){const now=Date.now();timers=timers.filter(t=>{if(t.end>now)return true;respond(`Your ${t.label} timer is complete.`);try{const C=window.AudioContext||window.webkitAudioContext;if(C){const c=new C(),o=c.createOscillator();o.connect(c.destination);o.frequency.value=740;o.start();o.stop(c.currentTime+.35)}}catch(e){}return false});$('timers').textContent=timers.map(t=>{let s=Math.max(0,Math.ceil((t.end-now)/1000));return `TIMER ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`}).join('   •   ')}
+function updateClock(){$('clock').textContent=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});$('date').textContent=new Date().toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'});updateTimers()}
+setInterval(updateClock,500);updateClock();
+function startVoice(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){respond('Speech recognition is not available in this browser. You can still use your phone keyboard microphone to dictate.');return}if(listening){recognition?.stop();return}recognition=new SR();recognition.lang='en-GB';recognition.interimResults=false;recognition.maxAlternatives=1;recognition.onstart=()=>{listening=true;$('mic').setAttribute('aria-pressed','true');$('mic').textContent='◉  LISTENING — TAP TO STOP';setState('listen')};recognition.onresult=e=>{const spoken=e.results[0][0].transcript;ask(spoken)};recognition.onerror=e=>{respond(e.error==='not-allowed'?'Microphone permission was denied. You can enable it in your browser settings.':'I could not hear that clearly. Please try again.');};recognition.onend=()=>{listening=false;$('mic').setAttribute('aria-pressed','false');$('mic').textContent='◉  ACTIVATE VOICE';if(mode==='listen')setState('idle')};try{recognition.start()}catch(e){respond('The microphone could not start. Please try again.')}}
+$('mic').addEventListener('click',startVoice);
+const canvas=$('orb'),ctx=canvas.getContext('2d');let angle=0;
+function draw(){const rect=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2),w=Math.round(rect.width*dpr),h=Math.round(rect.height*dpr);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}ctx.clearRect(0,0,w,h);const cx=w/2,cy=h/2,r=w*.34;angle+=mode==='think'?.025:.006;
+ const pulse=1+Math.sin(Date.now()/650)*.025;
+ for(let ring=0;ring<4;ring++){ctx.beginPath();ctx.strokeStyle=`rgba(80,230,225,${.22-ring*.035})`;ctx.lineWidth=1*dpr;ctx.arc(cx,cy,r*(1.12+ring*.13),0,Math.PI*2);ctx.stroke()}
+ for(let i=0;i<180;i++){const phi=Math.acos(-1+2*(i+.5)/180),theta=Math.PI*(1+Math.sqrt(5))*i+angle;const x=Math.cos(theta)*Math.sin(phi),y=Math.cos(phi),z=Math.sin(theta)*Math.sin(phi);const k=(z+1)/2;ctx.globalAlpha=.25+.75*k;ctx.fillStyle=i%7===0?'#a8fff3':'#54e9e0';const size=(.8+k*1.6)*dpr;ctx.beginPath();ctx.arc(cx+x*r*pulse,cy+y*r*pulse,size,0,Math.PI*2);ctx.fill()}
+ ctx.globalAlpha=1;const grad=ctx.createRadialGradient(cx,cy,0,cx,cy,r*.8);grad.addColorStop(0,'rgba(58,220,215,.12)');grad.addColorStop(1,'rgba(58,220,215,0)');ctx.fillStyle=grad;ctx.beginPath();ctx.arc(cx,cy,r*.9,0,Math.PI*2);ctx.fill();requestAnimationFrame(draw)}
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches)requestAnimationFrame(draw);else{draw=()=>{};draw()}
+if('serviceWorker'in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body>
+</html>
